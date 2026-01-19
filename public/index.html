@@ -1,84 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FingerTrack | Biometric Attendance</title>
-
+  <title>FingerTrack</title>
   <link rel="stylesheet" href="assets/style.css">
-
-  <style>
-    body {
-      background: #118b92;
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-    }
-
-    .container {
-      width: 80%;
-      margin: 60px auto;
-      text-align: center;
-      background: white;
-      padding: 40px;
-      border-radius: 10px;
-      box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
-    }
-
-    h1 {
-      color: #007bff;
-      margin-bottom: 10px;
-    }
-
-    p {
-      font-size: 18px;
-      color: #555;
-    }
-
-    .btn {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 12px 25px;
-      background: #007bff;
-      color: rgb(11, 11, 11);
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 16px;
-    }
-
-    .btn:hover {
-      background: #0056b3;
-    }
-
-    .footer {
-      margin-top: 30px;
-      font-size: 14px;
-      color: #777;
-    }
-  </style>
 </head>
-
 <body>
 
-  <div class="container">
-    <h1>FingerTrack</h1>
-    <p><b>Smart IoT Biometric Attendance System</b></p>
+<div class="hero">
+  <h1 class="glow">FingerTrack</h1>
+  <p>Smart Biometric Attendance System</p>
 
-    <p>
-      FingerTrack automatically records attendance using a fingerprint sensor
-      and ESP32, stores data securely in Firebase, and displays daily attendance
-      in real time on a live web dashboard.
-    </p>
-
-    <a href="attendance.html" class="btn">
-      View Attendance Dashboard
+  <div class="login-cards">
+    <a href="login.html?role=admin" class="card admin">
+      <h3>Admin Login</h3>
+      <p>Manage & analyze attendance</p>
     </a>
 
-    <div class="footer">
-      Hosted on Firebase | Powered by ESP32 & Firebase Realtime Database
-    </div>
+    <a href="login.html?role=user" class="card user">
+      <h3>User Login</h3>
+      <p>View attendance only</p>
+    </a>
   </div>
+</div>
 
 </body>
 </html>

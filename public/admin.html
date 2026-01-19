@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard - FingerTrack</title>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <h2>FingerTrack — ADMIN PANEL</h2>
+  <button onclick="logout()" class="logout">Logout</button>
+</header>
+
+<div class="container">
+  <h3>📅 Live Attendance (Admin View)</h3>
+
+  <input type="text" id="search" placeholder="Search by Name or ID" onkeyup="filterData()">
+
+  <div id="attendance">Loading...</div>
+</div>
+
+<script src="assets/app.js"></script>
+
+<script>
+firebase.auth().onAuthStateChanged(user=>{
+  if(!user) window.location.href="index.html";
+});
+
+function logout(){
+  firebase.auth().signOut().then(()=>{
+    window.location.href="index.html";
+  });
+}
+</script>
+
+</body>
+</html>

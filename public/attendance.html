@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FingerTrack Attendance</title>
+
+  <!-- Firebase CDN -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body>
+
+<header class="hero">
+  <div class="hero-content">
+    <h1 class="glow-text">FingerTrack</h1>
+    <p>Realtime Biometric Attendance Dashboard</p>
+    <button onclick="logout()" class="btn-outline">Logout</button>
+  </div>
+</header>
+
+<section class="dashboard">
+
+  <h2>📅 Daily Attendance</h2>
+
+  <div id="attendance">
+    <p class="loading">Loading realtime data...</p>
+  </div>
+
+</section>
+
+<script src="assets/app.js"></script>
+
+<script>
+firebase.auth().onAuthStateChanged(user => {
+  if (!user) {
+    window.location.href = "login.html";
+  }
+});
+
+function logout() {
+  firebase.auth().signOut().then(() => {
+    window.location.href = "login.html";
+  });
+}
+</script>
+
+</body>
+</html>

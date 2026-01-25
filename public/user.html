@@ -1,38 +1,183 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>User Dashboard - FingerTrack</title>
+<meta charset="UTF-8">
+<title>User Dashboard | FingerTrack</title>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<!-- ✅ Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
-  <link rel="stylesheet" href="assets/style.css">
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCrZnwqTJiTP7YHaRWzlkUPp4NiPfM0GJU",
+    databaseURL: "https://fingerprintdoorlock-b7eb8-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
+  firebase.initializeApp(firebaseConfig);
+</script>
+
+<style>
+body{
+  margin:0;
+  font-family:"Segoe UI", Arial;
+  background:linear-gradient(180deg,#0B0F14,#05070A);
+  color:white;
+}
+
+header{
+  padding:20px;
+  text-align:center;
+  font-size:28px;
+  background:linear-gradient(90deg,#0D0D0D,#141A23);
+  border-bottom:1px solid #1F252E;
+  box-shadow:0 0 20px rgba(0,229,255,.15);
+}
+
+.logout{
+  position:absolute;
+  right:20px;
+  top:22px;
+  background:linear-gradient(90deg,#7C4DFF,#9A6AFF);
+  border:none;
+  padding:10px 18px;
+  color:white;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:15px;
+}
+
+.container{
+  padding:40px;
+}
+
+h2{
+  font-size:30px;
+  color:#FFB703;
+  margin-bottom:25px;
+}
+
+/* ✅ REGISTER TABLE FORMAT */
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:rgba(0,0,0,0.25);
+}
+
+th{
+  color:cyan;
+  font-size:18px;
+  padding:16px;
+  border:2px solid rgba(0,255,255,0.4);
+  text-align:center;
+  background:rgba(0,0,0,0.4);
+}
+
+td{
+  padding:16px;
+  font-size:17px;
+  text-align:center;
+  border:2px solid rgba(255,255,255,0.15);
+  color:white;
+}
+
+tr:nth-child(even){
+  background:rgba(255,255,255,0.03);
+}
+tr:nth-child(odd){
+  background:rgba(0,0,0,0.15);
+}
+
+tr:hover{
+  background:rgba(0,255,255,0.10);
+  transition:0.3s;
+}
+</style>
 </head>
+
 <body>
 
-<header class="navbar">
-  <h2>FingerTrack — USER PANEL</h2>
-  <button onclick="logout()" class="logout">Logout</button>
+<header>
+USER DASHBOARD — FingerTrack
+<button class="logout" onclick="logout()">Logout</button>
 </header>
 
 <div class="container">
-  <h3>📅 Daily Attendance (View Only)</h3>
-  <div id="attendance">Loading...</div>
+<h2>Your Attendance Register (View Only)</h2>
+
+<table>
+<thead>
+<tr>
+  <th>Date</th>
+  <th>Student ID</th>
+  <th>Name</th>
+  <th>Time In</th>
+  <th>Time Out</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+</table>
 </div>
 
-<script src="assets/app.js"></script>
-
 <script>
-firebase.auth().onAuthStateChanged(user=>{
-  if(!user) window.location.href="index.html";
-});
-
 function logout(){
-  firebase.auth().signOut().then(()=>{
-    window.location.href="index.html";
-  });
+  window.location.href="index.html";
 }
+
+const db = firebase.database();
+
+/* ✅ LIVE ATTENDANCE FETCH */
+db.ref("attendance").on("value", snap => {
+
+  let data = snap.val();
+  let tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  if(!data){
+    tbody.innerHTML="<tr><td colspan='5'>No Attendance Found</td></tr>";
+    return;
+  }
+
+  for(let date in data){
+
+    for(let idKey in data[date]){
+
+      let inside = data[date][idKey];
+
+      /* ✅ NEW FORMAT: record */
+      if(inside.record){
+        let r = inside.record;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${r.date}</td>
+            <td>${r.student_id}</td>
+            <td>${r.name}</td>
+            <td>${r.in_time || "-"}</td>
+            <td>${r.out_time || "-"}</td>
+          </tr>`;
+      }
+
+      /* ✅ OLD FORMAT: timestamp entries */
+      else{
+        for(let key in inside){
+
+          let r = inside[key];
+
+          tbody.innerHTML += `
+            <tr>
+              <td>${date}</td>
+              <td>${r.student_id}</td>
+              <td>${r.name}</td>
+              <td>${r.time || "-"}</td>
+              <td>-</td>
+            </tr>`;
+        }
+      }
+    }
+  }
+
+});
 </script>
 
 </body>

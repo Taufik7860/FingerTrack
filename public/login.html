@@ -3,8 +3,9 @@
 <head>
   <title>FingerTrack Login</title>
 
+  <!-- ✅ Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <style>
     body{
@@ -19,10 +20,11 @@
 
     .login-box{
       background:#111;
-      padding:25px;
-      border-radius:12px;
-      width:350px;
+      padding:30px;
+      border-radius:14px;
+      width:360px;
       text-align:center;
+      box-shadow:0 0 25px cyan;
       animation: float 2s infinite alternate;
     }
 
@@ -33,64 +35,95 @@
 
     input{
       width:90%;
-      padding:10px;
-      margin:10px 0;
+      padding:12px;
+      margin:12px 0;
       background:#0D0D0D;
       color:white;
-      border:1px solid #00c3ff;
-      border-radius:6px;
+      border:1px solid cyan;
+      border-radius:8px;
+      font-size:16px;
+      outline:none;
     }
 
     .pass-box{
       display:flex;
       justify-content:center;
       align-items:center;
-      gap:5px;
+      gap:8px;
     }
 
     .pass-box span{
       cursor:pointer;
-      font-size:18px;
+      font-size:20px;
     }
 
     button{
-      padding:10px 20px;
-      background:#00c3ff;
+      padding:12px 30px;
+      background:cyan;
       border:none;
+      border-radius:10px;
       font-weight:bold;
-      border-radius:6px;
       cursor:pointer;
-      margin-top:10px;
+      margin-top:15px;
+      font-size:16px;
     }
 
-    #error{color:red;}
+    button:hover{
+      background:#00ffffaa;
+    }
+
+    #error{
+      color:red;
+      margin-top:15px;
+      font-size:15px;
+    }
+
+    #success{
+      color:lime;
+      margin-top:15px;
+      font-size:15px;
+    }
   </style>
 </head>
+
 <body>
 
 <div class="login-box">
+
+  <!-- ✅ Role Title -->
   <h2 id="role-title">Login</h2>
 
-  <input id="email" placeholder="Email">
+  <!-- ✅ User ID -->
+  <input id="userid" placeholder="User ID">
 
+  <!-- ✅ Password -->
   <div class="pass-box">
     <input id="password" type="password" placeholder="Password"
            onkeypress="if(event.key==='Enter') login()">
     <span onclick="togglePass()">👁️</span>
   </div>
 
+  <!-- ✅ Login Button -->
   <button onclick="login()">Login</button>
+
+  <!-- ✅ Messages -->
   <p id="error"></p>
+  <p id="success"></p>
+
 </div>
 
+
 <script>
+/* ✅ Detect Role From URL */
 const params = new URLSearchParams(window.location.search);
 const role = params.get("role");
 
+/* ✅ Page Title */
 document.getElementById("role-title").innerText =
-  role === "admin" ? "Admin Login" : "User Login";
+  (role === "admin") ? "Admin Login" : "User Login";
 
-// REAL FIREBASE CONFIG HERE (VERY IMPORTANT)
+
+/* ✅ FULL Firebase Config */
 const firebaseConfig = {
   apiKey: "AIzaSyCrZnwqTJiTP7YHaRWzlkUPp4NiPfM0GJU",
   authDomain: "fingerprintdoorlock-b7eb8.firebaseapp.com",
@@ -102,28 +135,76 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 
+
+/* ✅ Password Eye Toggle */
 function togglePass(){
   let p = document.getElementById("password");
   p.type = (p.type === "password") ? "text" : "password";
 }
 
+
+/* ✅ Login Function */
 function login(){
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
 
-  firebase.auth().signInWithEmailAndPassword(email, password)
-    .then(()=>{
-      localStorage.setItem("role", role);
+  const uid  = document.getElementById("userid").value.trim();
+  const pass = document.getElementById("password").value.trim();
 
-      if(role === "admin"){
-        window.location.href="admin.html";
-      } else {
-        window.location.href="user.html";
+  document.getElementById("error").innerText = "";
+  document.getElementById("success").innerText = "";
+
+  if(uid === "" || pass === ""){
+    document.getElementById("error").innerText =
+      "⚠ Please enter User ID & Password!";
+    return;
+  }
+
+  /* ✅ Fetch User From Firebase */
+  db.ref("users/" + uid).get()
+    .then(snapshot => {
+
+      if(!snapshot.exists()){
+        document.getElementById("error").innerText =
+          "❌ User ID not found!";
+        return;
       }
+
+      const userData = snapshot.val();
+
+      /* ✅ Password Check */
+      if(userData.password !== pass){
+        document.getElementById("error").innerText =
+          "❌ Wrong Password!";
+        return;
+      }
+
+      /* ✅ Role Check */
+      if(userData.role !== role){
+        document.getElementById("error").innerText =
+          "❌ Access Denied!";
+        return;
+      }
+
+      /* ✅ Success Redirect */
+      document.getElementById("success").innerText =
+        "✅ Login Successful! Redirecting...";
+
+      setTimeout(()=>{
+        if(role === "admin"){
+          window.location.href = "admin.html";
+        }
+        else{
+          window.location.href = "user.html";
+        }
+      }, 1000);
+
     })
+
     .catch(err=>{
-      document.getElementById("error").innerText = err.message;
+      console.log("Firebase Error:", err);
+      document.getElementById("error").innerText =
+        "❌ Firebase Error! Check Console.";
     });
 }
 </script>

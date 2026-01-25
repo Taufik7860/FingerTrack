@@ -1,52 +1,80 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <title>FingerTrack Attendance</title>
+  <title>Attendance Dashboard</title>
 
-  <!-- Firebase CDN -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
-  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyCrZnwqTJiTP7YHaRWzlkUPp4NiPfM0GJU",
+  authDomain: "fingerprintdoorlock-b7eb8.firebaseapp.com",
+  databaseURL: "https://fingerprintdoorlock-b7eb8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "fingerprintdoorlock-b7eb8",
+  storageBucket: "fingerprintdoorlock-b7eb8.firebasestorage.app",
+  messagingSenderId: "173218695100",
+  appId: "1:173218695100:web:300ddaf2d611c0b37e4db9",
+};
+
+    firebase.initializeApp(firebaseConfig);
+  </script>
+
 </head>
 
 <body>
 
-<header class="hero">
-  <div class="hero-content">
-    <h1 class="glow-text">FingerTrack</h1>
-    <p>Realtime Biometric Attendance Dashboard</p>
-    <button onclick="logout()" class="btn-outline">Logout</button>
-  </div>
-</header>
+  <!-- ✅ PAGE TITLE -->
+  <h1 style="color:white;">FingerTrack Attendance</h1>
 
-<section class="dashboard">
+  <!-- ✅ PUT THIS HERE -->
+  <div id="attendanceList"></div>
 
-  <h2>📅 Daily Attendance</h2>
+  <!-- ✅ Attendance Script -->
+  <script>
+    window.onload = function () {
 
-  <div id="attendance">
-    <p class="loading">Loading realtime data...</p>
-  </div>
+      const db = firebase.database();
+      let container = document.getElementById("attendanceList");
 
-</section>
+      db.ref("attendance").once("value")
+        .then(snapshot => {
 
-<script src="assets/app.js"></script>
+          let data = snapshot.val();
+          container.innerHTML = "";
 
-<script>
-firebase.auth().onAuthStateChanged(user => {
-  if (!user) {
-    window.location.href = "login.html";
-  }
-});
+          if (!data) {
+            container.innerHTML = "<h3>No Attendance Found</h3>";
+            return;
+          }
 
-function logout() {
-  firebase.auth().signOut().then(() => {
-    window.location.href = "login.html";
-  });
-}
-</script>
+          for (let dateFolder in data) {
+
+            container.innerHTML += `<h2>📅 ${dateFolder}</h2>`;
+
+            for (let studentFolder in data[dateFolder]) {
+
+              for (let timestampKey in data[dateFolder][studentFolder]) {
+
+                let rec = data[dateFolder][studentFolder][timestampKey];
+
+                container.innerHTML += `
+                  <div style="background:#121820;padding:15px;margin:10px;border-radius:10px;">
+                    <h3 style="color:#00E5FF;">${rec.name}</h3>
+                    <p>ID: ${rec.student_id}</p>
+                    <p>Date: ${rec.date}</p>
+                    <p>Time: ${rec.time}</p>
+                  </div>
+                `;
+              }
+            }
+          }
+
+        });
+
+    };
+  </script>
 
 </body>
 </html>

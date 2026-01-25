@@ -1,40 +1,323 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Admin Dashboard - FingerTrack</title>
+<meta charset="UTF-8">
+<title>Admin Dashboard | FingerTrack</title>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<!-- ✅ Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
-  <link rel="stylesheet" href="assets/style.css">
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCrZnwqTJiTP7YHaRWzlkUPp4NiPfM0GJU",
+    databaseURL: "https://fingerprintdoorlock-b7eb8-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+</script>
+
+<style>
+:root{
+  --bg:#0B0F14;
+  --accent:#00E5FF;
+  --accent2:#7C4DFF;
+  --accent3:#FFB703;
+  --border:#1F252E;
+}
+
+body{
+  margin:0;
+  font-family:"Segoe UI", Arial;
+  background:linear-gradient(180deg,#0B0F14,#05070A);
+  color:white;
+}
+
+header{
+  padding:20px;
+  text-align:center;
+  font-size:28px;
+  background:linear-gradient(90deg,#0D0D0D,#141A23);
+  border-bottom:2px solid rgba(0,255,255,0.2);
+}
+
+.logout{
+  position:absolute;
+  right:20px;
+  top:22px;
+  padding:10px 18px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(90deg,var(--accent2),#9A6AFF);
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.container{
+  padding:40px;
+}
+
+/* ✅ FILTER BAR */
+.filters{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:25px;
+}
+
+input{
+  padding:12px;
+  width:260px;
+  border-radius:12px;
+  border:2px solid rgba(0,255,255,0.3);
+  background:rgba(0,0,0,0.6);
+  color:white;
+  outline:none;
+  font-size:15px;
+}
+
+/* ✅ MONTH DROPDOWN FIXED */
+.dropdown{
+  position:relative;
+  display:inline-block;
+}
+
+select{
+  width:180px;
+  padding:12px 15px;
+  background:rgba(0,0,0,0.65);
+  color:cyan;
+  border:2px solid rgba(0,255,255,0.4);
+  border-radius:12px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  appearance:none;
+}
+
+.dropdown::after{
+  content:"▼";
+  position:absolute;
+  right:15px;
+  top:50%;
+  transform:translateY(-50%);
+  color:cyan;
+  pointer-events:none;
+}
+
+select option{
+  background:#0B0F14;
+  color:white;
+}
+
+button.download{
+  padding:12px 20px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:15px;
+  background:linear-gradient(90deg,#00E5FF,#7C4DFF);
+  color:black;
+}
+
+/* ✅ TABLE REGISTER STYLE */
+table{
+  width:100%;
+  margin-top:25px;
+  border-collapse:collapse;
+}
+
+/* ✅ HEADER STYLE */
+th{
+  color:cyan;
+  font-size:18px;
+  padding:16px;
+  border:2px solid rgba(0,255,255,0.4);
+  text-align:center;
+  background:rgba(0,0,0,0.4);
+}
+
+/* ✅ ROW STYLE */
+td{
+  padding:16px;
+  font-size:17px;
+  text-align:center;
+  border:2px solid rgba(255,255,255,0.15);
+  color:white;
+}
+
+tr:nth-child(even){
+  background:rgba(255,255,255,0.03);
+}
+tr:nth-child(odd){
+  background:rgba(0,0,0,0.15);
+}
+
+tr:hover{
+  background:rgba(0,255,255,0.10);
+  transition:0.3s;
+}
+</style>
 </head>
+
 <body>
 
-<header class="navbar">
-  <h2>FingerTrack — ADMIN PANEL</h2>
-  <button onclick="logout()" class="logout">Logout</button>
+<header>
+ADMIN DASHBOARD — FingerTrack
+<button class="logout" onclick="logout()">Logout</button>
 </header>
 
 <div class="container">
-  <h3>📅 Live Attendance (Admin View)</h3>
 
-  <input type="text" id="search" placeholder="Search by Name or ID" onkeyup="filterData()">
+<h2 style="color:#FFB703;">Attendance Register (Search + Download)</h2>
 
-  <div id="attendance">Loading...</div>
+<!-- ✅ Filters -->
+<div class="filters">
+
+  <!-- Search -->
+  <input type="text" id="searchBox"
+         placeholder="Search Name or ID..."
+         onkeyup="renderTable()">
+
+  <!-- Month Dropdown -->
+  <div class="dropdown">
+    <select id="monthFilter" onchange="renderTable()">
+      <option value="all">All Months</option>
+      <option value="01">January</option>
+      <option value="02">February</option>
+      <option value="03">March</option>
+      <option value="04">April</option>
+      <option value="05">May</option>
+      <option value="06">June</option>
+      <option value="07">July</option>
+      <option value="08">August</option>
+      <option value="09">September</option>
+      <option value="10">October</option>
+      <option value="11">November</option>
+      <option value="12">December</option>
+    </select>
+  </div>
+
+  <!-- Download -->
+  <button class="download" onclick="downloadCSV()">Download Report</button>
 </div>
 
-<script src="assets/app.js"></script>
+<!-- ✅ Attendance Table -->
+<table>
+<thead>
+<tr>
+  <th>Date</th>
+  <th>Student ID</th>
+  <th>Name</th>
+  <th>Time In</th>
+  <th>Time Out</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
 
 <script>
-firebase.auth().onAuthStateChanged(user=>{
-  if(!user) window.location.href="index.html";
+const db = firebase.database();
+let allRecords = [];
+
+/* ✅ Logout */
+function logout(){
+  window.location.href="index.html";
+}
+
+/* ✅ Load Attendance */
+db.ref("attendance").on("value", snap=>{
+  let data = snap.val();
+  allRecords = [];
+
+  if(!data) return;
+
+  for(let date in data){
+    for(let id in data[date]){
+      for(let key in data[date][id]){
+
+        let rec = data[date][id][key];
+
+        allRecords.push({
+          date: date,
+          student_id: rec.student_id,
+          name: rec.name,
+          in_time: rec.in_time || rec.time || "-",
+          out_time: rec.out_time || "-"
+        });
+      }
+    }
+  }
+
+  renderTable();
 });
 
-function logout(){
-  firebase.auth().signOut().then(()=>{
-    window.location.href="index.html";
+/* ✅ Render Table */
+function renderTable(){
+
+  let tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  let searchTerm = document.getElementById("searchBox").value.toLowerCase();
+  let month = document.getElementById("monthFilter").value;
+
+  let filtered = allRecords.filter(r=>{
+
+    let matchSearch =
+      r.name.toLowerCase().includes(searchTerm) ||
+      String(r.student_id).includes(searchTerm);
+
+    let matchMonth =
+      month === "all" || r.date.split("-")[1] === month;
+
+    return matchSearch && matchMonth;
   });
+
+  if(filtered.length === 0){
+    tbody.innerHTML =
+      "<tr><td colspan='5'>No Attendance Found</td></tr>";
+    return;
+  }
+
+  filtered.forEach(r=>{
+    tbody.innerHTML += `
+      <tr>
+        <td>${r.date}</td>
+        <td>${r.student_id}</td>
+        <td>${r.name}</td>
+        <td>${r.in_time}</td>
+        <td>${r.out_time}</td>
+      </tr>
+    `;
+  });
+}
+
+/* ✅ Download CSV Report */
+function downloadCSV(){
+
+  if(allRecords.length === 0){
+    alert("No attendance available!");
+    return;
+  }
+
+  let csv = "Date,Student ID,Name,Time In,Time Out\n";
+
+  allRecords.forEach(r=>{
+    csv += `${r.date},${r.student_id},${r.name},${r.in_time},${r.out_time}\n`;
+  });
+
+  let blob = new Blob([csv], { type: "text/csv" });
+  let url = URL.createObjectURL(blob);
+
+  let a = document.createElement("a");
+  a.href = url;
+  a.download = "FingerTrack_Attendance_Report.csv";
+  a.click();
 }
 </script>
 

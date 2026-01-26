@@ -13,7 +13,6 @@
     apiKey: "AIzaSyCrZnwqTJiTP7YHaRWzlkUPp4NiPfM0GJU",
     databaseURL: "https://fingerprintdoorlock-b7eb8-default-rtdb.asia-southeast1.firebasedatabase.app"
   };
-
   firebase.initializeApp(firebaseConfig);
 </script>
 
@@ -77,7 +76,7 @@ input{
   font-size:15px;
 }
 
-/* ✅ MONTH DROPDOWN FIXED */
+/* ✅ MONTH DROPDOWN */
 .dropdown{
   position:relative;
   display:inline-block;
@@ -111,6 +110,7 @@ select option{
   color:white;
 }
 
+/* ✅ DOWNLOAD BUTTONS */
 button.download{
   padding:12px 20px;
   border:none;
@@ -122,14 +122,25 @@ button.download{
   color:black;
 }
 
-/* ✅ TABLE REGISTER STYLE */
+/* ✅ Button Hover Animation */
+button.download:hover{
+  transform:scale(1.05);
+  transition:0.3s;
+  box-shadow:0 0 15px rgba(0,255,255,0.4);
+}
+
+/* ✅ Button Click Animation */
+button.download:active{
+  transform:scale(0.95);
+}
+
+/* ✅ TABLE STYLE */
 table{
   width:100%;
   margin-top:25px;
   border-collapse:collapse;
 }
 
-/* ✅ HEADER STYLE */
 th{
   color:cyan;
   font-size:18px;
@@ -139,7 +150,6 @@ th{
   background:rgba(0,0,0,0.4);
 }
 
-/* ✅ ROW STYLE */
 td{
   padding:16px;
   font-size:17px;
@@ -159,6 +169,45 @@ tr:hover{
   background:rgba(0,255,255,0.10);
   transition:0.3s;
 }
+
+/* ✅ Toast Animation */
+#toast{
+  position:fixed;
+  bottom:30px;
+  right:30px;
+  background:linear-gradient(90deg,#00E5FF,#7C4DFF);
+  padding:15px 25px;
+  border-radius:12px;
+  color:black;
+  font-weight:bold;
+  font-size:15px;
+  opacity:0;
+  transform:translateY(20px);
+  transition:0.4s ease;
+  z-index:999;
+  box-shadow:0 0 20px rgba(0,255,255,0.3);
+}
+
+#toast.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* ✅ Slide Effect Animation */
+@keyframes slideFade{
+  from{
+    opacity:0;
+    transform:translateY(15px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+tbody tr{
+  animation:slideFade 0.6s ease forwards;
+}
 </style>
 </head>
 
@@ -176,12 +225,10 @@ ADMIN DASHBOARD — FingerTrack
 <!-- ✅ Filters -->
 <div class="filters">
 
-  <!-- Search -->
   <input type="text" id="searchBox"
-         placeholder="Search Name or ID..."
+         placeholder="Search Student Name or ID..."
          onkeyup="renderTable()">
 
-  <!-- Month Dropdown -->
   <div class="dropdown">
     <select id="monthFilter" onchange="renderTable()">
       <option value="all">All Months</option>
@@ -200,11 +247,11 @@ ADMIN DASHBOARD — FingerTrack
     </select>
   </div>
 
-  <!-- Download -->
-  <button class="download" onclick="downloadCSV()">Download Report</button>
+  <button class="download" onclick="downloadAll()">Download All</button>
+  <button class="download" onclick="downloadIndividual()">Download Individual</button>
+
 </div>
 
-<!-- ✅ Attendance Table -->
 <table>
 <thead>
 <tr>
@@ -215,11 +262,12 @@ ADMIN DASHBOARD — FingerTrack
   <th>Time Out</th>
 </tr>
 </thead>
-
 <tbody id="tableBody"></tbody>
 </table>
 
 </div>
+
+<div id="toast"></div>
 
 <script>
 const db = firebase.database();
@@ -228,6 +276,14 @@ let allRecords = [];
 /* ✅ Logout */
 function logout(){
   window.location.href="index.html";
+}
+
+/* ✅ Toast */
+function showToast(msg){
+  let toast = document.getElementById("toast");
+  toast.innerText = msg;
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),2500);
 }
 
 /* ✅ Load Attendance */
@@ -240,7 +296,6 @@ db.ref("attendance").on("value", snap=>{
   for(let date in data){
     for(let id in data[date]){
       for(let key in data[date][id]){
-
         let rec = data[date][id][key];
 
         allRecords.push({
@@ -253,21 +308,15 @@ db.ref("attendance").on("value", snap=>{
       }
     }
   }
-
   renderTable();
 });
 
-/* ✅ Render Table */
-function renderTable(){
-
-  let tbody = document.getElementById("tableBody");
-  tbody.innerHTML = "";
-
+/* ✅ Filter Data */
+function getFilteredData(){
   let searchTerm = document.getElementById("searchBox").value.toLowerCase();
   let month = document.getElementById("monthFilter").value;
 
-  let filtered = allRecords.filter(r=>{
-
+  return allRecords.filter(r=>{
     let matchSearch =
       r.name.toLowerCase().includes(searchTerm) ||
       String(r.student_id).includes(searchTerm);
@@ -277,16 +326,23 @@ function renderTable(){
 
     return matchSearch && matchMonth;
   });
+}
+
+/* ✅ Render Table with Slide Delay */
+function renderTable(){
+  let tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  let filtered = getFilteredData();
 
   if(filtered.length === 0){
-    tbody.innerHTML =
-      "<tr><td colspan='5'>No Attendance Found</td></tr>";
+    tbody.innerHTML="<tr><td colspan='5'>No Attendance Found</td></tr>";
     return;
   }
 
-  filtered.forEach(r=>{
+  filtered.forEach((r,index)=>{
     tbody.innerHTML += `
-      <tr>
+      <tr style="animation-delay:${index * 0.05}s">
         <td>${r.date}</td>
         <td>${r.student_id}</td>
         <td>${r.name}</td>
@@ -297,27 +353,52 @@ function renderTable(){
   });
 }
 
-/* ✅ Download CSV Report */
-function downloadCSV(){
-
-  if(allRecords.length === 0){
-    alert("No attendance available!");
-    return;
-  }
-
+/* ✅ Export CSV */
+function exportCSV(data, filename){
   let csv = "Date,Student ID,Name,Time In,Time Out\n";
-
-  allRecords.forEach(r=>{
+  data.forEach(r=>{
     csv += `${r.date},${r.student_id},${r.name},${r.in_time},${r.out_time}\n`;
   });
 
-  let blob = new Blob([csv], { type: "text/csv" });
+  let blob = new Blob([csv], {type:"text/csv"});
   let url = URL.createObjectURL(blob);
 
   let a = document.createElement("a");
   a.href = url;
-  a.download = "FingerTrack_Attendance_Report.csv";
+  a.download = filename;
   a.click();
+}
+
+/* ✅ Download All */
+function downloadAll(){
+  let filtered = getFilteredData();
+  showToast("✅ Downloading All Attendance...");
+  setTimeout(()=>exportCSV(filtered,"AllStudents_Attendance_Report.csv"),800);
+}
+
+/* ✅ Download Individual */
+function downloadIndividual(){
+  let searchTerm = document.getElementById("searchBox").value.trim().toLowerCase();
+
+  if(searchTerm===""){
+    alert("❌ Search student name or ID first!");
+    return;
+  }
+
+  let filtered = getFilteredData();
+  let individual = filtered.filter(r =>
+    r.name.toLowerCase()===searchTerm ||
+    String(r.student_id)===searchTerm
+  );
+
+  if(individual.length===0){
+    alert("❌ No attendance found for this student!");
+    return;
+  }
+
+  let studentName = individual[0].name;
+  showToast("✅ Downloading "+studentName+" Report...");
+  setTimeout(()=>exportCSV(individual,studentName+"_Attendance_Report.csv"),800);
 }
 </script>
 
